@@ -327,3 +327,17 @@ Problems I hit while building this, and how I fixed them.
 The application is [IT-Tools](https://github.com/CorentinTh/it-tools) by Corentin Thomasset, an open source collection of developer tools. I did not write the app. My work in this project is everything around it: the Docker image, the AWS infrastructure, the Terraform code, the DNS setup and the CI/CD pipeline.
 
 IT-Tools is licensed under the **GNU General Public License v3.0**. The original licence file is kept in [`app/LICENSE`](app/LICENSE). The IT-Tools source in the `app/` folder is unchanged, apart from the `Dockerfile` and `nginx.conf`, which I rewrote for this project.
+
+### ### Rebuild Test
+
+To verify these instructions work end-to-end, I destroyed all resources Terraform manages and rebuilt the entire stack by following these steps. The full deployment completed successfully and the site came back online.
+
+#### Key Lessons from the Rebuild
+
+- **Terminal sessions are isolated:** The Cloudflare API token only exists in the terminal tab where you set it. If you open a new tab, you'll need to set it again before running Terraform commands.
+- **Watch for invisible characters:** When pasting API tokens, a stray line break at the end will cause authentication failures — even though the token looks correct. Trim the value and verify its length before using it.
+- **DNS takes time locally:** After a rebuild, your browser or local terminal may report the domain as "not found" for several minutes. This is normal DNS caching on your machine — **the deployment itself works fine**. The GitHub Actions health check passes immediately because it performs fresh DNS lookups from GitHub's servers.
+
+![Rebuild: apply run green](docs/screenshots/rebuild-apply-run-green.png)
+
+![Rebuild: live site](docs/screenshots/rebuild-site-live.png)
